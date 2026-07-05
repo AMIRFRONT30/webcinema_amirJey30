@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign Up / Login UI</title>
+
+    <style>
+      @font-face {
+        font-family: latobold;
+        src: url(css/fonts/Lato-Bold.ttf);
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: latobold;
+      }
+
+      html {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at bottom left,
+            rgba(151, 71, 255, 0.35) 0%,
+            rgba(151, 71, 255, 0.15) 25%,
+            rgba(3, 10, 27, 0.9) 55%
+          ),
+          linear-gradient(135deg, #021027 0%, #030a1b 40%, #04142f 100%);
+        color: white;
+        transition: filter 0.3s ease, opacity 0.3s ease;
+      }
+
+      /* overlay پشت پیام خطا */
+      .error_overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        /* background: rgba(255, 255, 255, 0.027); */
+        backdrop-filter: blur(8px);
+        z-index: 9998;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s ease;
+      }
+
+      .error_overlay.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      /* پیام خطا */
+      .error_message {
+        position: fixed;
+        top: 50%;
+        width: 50%;
+        height: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%) scale(0.95);
+        box-shadow: 0 0 60px rgba(0, 150, 255, 0.3);
+        background-image: url(images/spiderman_message.webp);
+        background-position: center;
+        background-size: cover;
+        object-fit: cover;
+        color: white;
+        padding: 1rem;
+        border-radius: 12px;
+        font-size: 1.4rem;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 9999;
+        transition: opacity 0.5s ease, transform 0.3s ease;
+        text-align: center;
+        border: 1px solid white;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 2rem 0.5rem;
+      }
+
+      .error_message.show {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.05);
+        pointer-events: auto;
+        transition: all 500ms;
+      }
+
+      .error_message_text {
+        background: #ffffff;
+        backdrop-filter: blur(10px);
+        border-radius: 0.5rem;
+        padding: 1rem 0.5rem;
+        color: #000000;
+        border: 1px solid white;
+        box-shadow: 0px 0px 8px 2px rgb(255, 255, 255);
+        margin: 0;
+        margin-top: 14rem;
+        position: absolute;
+        max-width: 90%;
+        min-width: 80%;
+        bottom: 20px;
+        margin: 0 auto;
+      }
+
+      .cover {
+        position: absolute;
+        inset: 0;
+        background: #00000020;
+      }
+
+      .back {
+        margin: 2rem 0 0 2rem;
+      }
+
+      .container {
+        width: 100%;
+        max-width: 1400px;
+        display: flex;
+        gap: 40px;
+        justify-content: center;
+        align-items: flex-end;
+        transition: 0.4s;
+      }
+
+      .form_section {
+        max-width: 40%;
+      }
+
+      .welcome_text {
+        font-size: 4rem;
+        margin: 0 0 10px 0;
+      }
+
+      .signup_signin {
+        display: flex;
+        align-items: center;
+        margin: 2rem 0 30px 0;
+      }
+      .splice {
+        width: 2rem;
+        height: 2px;
+        background-color: #fff;
+        transform: rotate(90deg);
+        margin-bottom: 1rem;
+      }
+      .signup_signin a {
+        text-decoration: none;
+        color: #9ca3af;
+        font-size: 1.4rem;
+        letter-spacing: 1px;
+        position: relative;
+        padding-bottom: 10px;
+        transition: 0.3s;
+      }
+      .signup_signin a::before {
+        content: "";
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        width: 0;
+        height: 3px;
+        background: #ff0022;
+        border-radius: 10px;
+        filter: blur(1px);
+        transition: 0.3s;
+      }
+      .signup_signin a.active {
+        color: white;
+      }
+      .signup_signin a.active::before {
+        width: 100%;
+      }
+
+      .form_informations input {
+        width: 100%;
+        padding: 12px 14px;
+        background: transparent;
+        border: 2px solid rgba(255, 255, 255, 0.15);
+        border-radius: 10px;
+        color: white;
+        margin-bottom: 12px;
+        font-size: 1.3rem;
+        outline: none;
+        transition: 0.3s;
+      }
+      .form_informations input:focus {
+        border-color: white;
+      }
+      .form_informations input::placeholder {
+        color: #9ca3af;
+      }
+
+      .form_informations input[type="submit"] {
+        background: #3b82f6;
+        border: none;
+        font-size: 1.4rem;
+        cursor: pointer;
+        transition: background 0.3s ease, transform 0.2s ease;
+      }
+      .form_informations input[type="submit"]:hover {
+        background: #2563eb;
+      }
+
+      .photo_section {
+        max-width: 60%;
+        height: 550px;
+        border-radius: 20px;
+        box-shadow: 0 0 60px rgba(0, 150, 255, 0.3);
+        overflow: hidden;
+      }
+      .photo_section img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .forget_pass {
+        text-decoration: none;
+        display: block;
+        color: white;
+        margin: 1rem 0;
+      }
+
+      @media (max-width: 1000px) {
+        .error_message {
+          width: 60%;
+        }
+      }
+
+      @media (max-width: 900px) {
+        .container {
+          padding: 20px;
+          margin-top: 3rem;
+        }
+
+        .pad_0_900px {
+          padding: 1rem 0.3rem;
+        }
+      }
+      @media (max-width: 800px) {
+        .error_message {
+          width: 70%;
+        }
+      }
+      @media (max-width: 650px) {
+        .container {
+          flex-direction: column-reverse;
+          align-items: center;
+        }
+        .form_section,
+        .photo_section {
+          max-width: none;
+          width: 100%;
+        }
+        .photo_section {
+          height: 300px;
+        }
+        .welcome_text {
+          font-size: 5rem;
+        }
+        .error_message {
+          width: 80%;
+        }
+      }
+      @media (max-width: 500px) {
+        .welcome_text {
+          font-size: 3.8rem;
+        }
+        .photo_section {
+          height: 300px;
+        }
+
+        .error_message {
+          width: 92%;
+          /* background-image: url(images/Untitled_m.jpg); */
+        }
+
+        .font_size {
+          font-size: 1.3rem;
+        }
+      }
+
+      @media (max-width: 420px) {
+        .font_size {
+          font-size: 1.1rem;
+        }
+      }
+
+      .display_none {
+        display: none;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="back">
+      <a href="index.html" class="backtohome">
+        <svg
+          width="22"
+          height="19"
+          viewBox="0 0 22 19"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M9.18287 17.6249L0.749641 9.18312M0.749641 9.18312L9.19141 0.749885M0.749641 9.18312L20.9996 9.19336"
+            stroke="#EBFAFF"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+    </div>
+
+    <main>
+      <div class="container">
+        <section class="form_section">
+          <h1 class="welcome_text">Welcome</h1>
+
+          <div class="signup_signin">
+            <a href="#" class="sign_in">LOG IN</a>
+            <div class="splice"></div>
+            <a href="#" class="sign_up active">SIGN UP</a>
+          </div>
+
+          <form class="form form_signup" method="post" action="profile.html">
+            <div class="form_informations">
+              <input type="text" placeholder="Full Name" class="input_name" />
+              <input type="email" placeholder="Email" class="input_email" />
+              <input
+                type="password"
+                placeholder="Password"
+                class="input_password"
+              />
+              <input
+                type="password"
+                placeholder="Repeat Password"
+                class="input_repeatpassword"
+              />
+              <input
+                type="text"
+                placeholder="Username"
+                class="input_username"
+              />
+              <input type="submit" value="Confirm" />
+            </div>
+          </form>
+
+          <form class="form form_login display_none">
+            <div class="form_informations">
+              <input type="text" placeholder="Username" />
+              <input type="password" placeholder="Password" />
+              <a href="#" class="forget_pass">Forgot Password?</a>
+              <input type="submit" value="Login" />
+            </div>
+          </form>
+        </section>
+
+        <section class="photo_section">
+          <img
+            src="images/herobanner/spiderman/spiderman-768.webp"
+            loading="eager"
+          />
+        </section>
+      </div>
+    </main>
+
+    <div id="errorOverlay" class="error_overlay"></div>
+    <div id="formError" class="error_message">
+      <div class="cover"></div>
+      <p class="error_message_text"></p>
+    </div>
+
+    <script>
+      const login = document.querySelector(".sign_in");
+      const signup = document.querySelector(".sign_up");
+      const formSignup = document.querySelector(".form_signup");
+      const formLogin = document.querySelector(".form_login");
+      const container = document.querySelector(".container");
+      const body = document.body;
+
+      // سوئیچ بین فرم‌ها
+      login.onclick = (e) => {
+        e.preventDefault();
+        container.style.alignItems = "center";
+        formSignup.classList.add("display_none");
+        formLogin.classList.remove("display_none");
+        login.classList.add("active");
+        signup.classList.remove("active");
+      };
+      signup.onclick = (e) => {
+        e.preventDefault();
+        container.style.alignItems = "flex-end";
+        formLogin.classList.add("display_none");
+        formSignup.classList.remove("display_none");
+        signup.classList.add("active");
+        login.classList.remove("active");
+      };
+
+      // تابع نمایش خطا
+      const error_message = document.querySelector(".error_message");
+      const error_overlay = document.querySelector(".error_overlay");
+      const error_message_text = document.querySelector(".error_message_text");
+      function showError(message) {
+        error_message_text.textContent = message;
+        error_overlay.classList.add("show");
+        error_message.classList.add("show");
+        body.classList.add("body_blur");
+
+        setTimeout(() => {
+          error_overlay.classList.remove("show");
+          error_message.classList.remove("show");
+          body.classList.remove("body_blur");
+        }, 4000);
+      }
+
+      // فرم ثبت‌نام
+      const input_name = document.querySelector(".input_name");
+      const input_email = document.querySelector(".input_email");
+      const input_password = document.querySelector(".input_password");
+      const input_repeatpassword = document.querySelector(
+        ".input_repeatpassword"
+      );
+      const input_username = document.querySelector(".input_username");
+
+      formSignup.addEventListener("submit", function (e) {
+        e.preventDefault();
+
+        const username = input_username.value.trim();
+        const password = input_password.value;
+        const repeatPassword = input_repeatpassword.value;
+        const email = input_email.value.trim();
+        const fullName = input_name.value.trim();
+
+        error_message.classList.remove("pad_0_900px");
+        error_message_text.classList.remove("font_size");
+
+        if (fullName.length < 3) {
+          showError("Full Name must be at least 3 characters long");
+          return;
+        }
+
+        if (!/^[\w-.]+@([\w-]+\.)+[\w-]{2,4}$/.test(email)) {
+          showError("Email format is invalid");
+          return;
+        }
+
+        if (username.length < 3) {
+          showError("Username must be at least 3 characters long");
+          return;
+        }
+
+        if (
+          password.length < 8 ||
+          !/[A-Z]/.test(password) ||
+          !/[a-z]/.test(password) ||
+          !/[0-9]/.test(password) ||
+          !/[!@#$%^&*]/.test(password)
+        ) {
+          error_message.classList.add("pad_0_900px");
+          error_message_text.classList.add("font_size");
+          showError(
+            "Password must be at least 8 characters, including uppercase, lowercase, number, and special character"
+          );
+          return;
+        }
+
+        if (password !== repeatPassword) {
+          showError("Password and Repeat Password do not match");
+          return;
+        }
+
+        // همه درست بود
+        localStorage.setItem("username", username);
+        body.style.transition = "opacity 1s ease";
+        body.style.opacity = "0";
+        setTimeout(() => {
+          window.location.href = "profile.html";
+        }, 2000);
+      });
+
+      // فرم لاگین
+      formLogin.addEventListener("submit", function (e) {
+        e.preventDefault();
+        const loginUsername = formLogin
+          .querySelector('input[type="text"]')
+          .value.trim();
+        const loginPassword = formLogin.querySelector(
+          'input[type="password"]'
+        ).value;
+        if (!loginUsername || !loginPassword) {
+          showError("Username and password cannot be empty.");
+          return;
+        }
+
+        body.style.transition = "opacity 1s ease";
+        body.style.opacity = "0";
+        setTimeout(() => {
+          window.location.href = "index.html";
+        }, 1000);
+      });
+    </script>
+  </body>
+</html>

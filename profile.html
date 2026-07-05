@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>select profile</title>
+    <style>
+      @font-face {
+        font-family: latoregular;
+        src: url(css/fonts/Lato-Regular.ttf);
+      }
+
+      * {
+        box-sizing: border-box;
+        font-family: latoregular;
+      }
+
+      html {
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      .container {
+        max-width: 1400px;
+        /* background-color: rgbaherobanner/homderland/homderland-768.jpg */
+        transition: 0.4s;
+        text-align: center;
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        background: radial-gradient(
+            circle at bottom left,
+            rgba(151, 71, 255, 0.35) 0%,
+            rgba(151, 71, 255, 0.15) 25%,
+            rgba(3, 10, 27, 0.9) 55%
+          ),
+          linear-gradient(135deg, #021027 0%, #030a1b 40%, #04142f 100%);
+        color: white;
+        font-family: latoregular;
+      }
+
+      .back {
+        display: inline-block;
+        margin: 2rem 0 0 2rem;
+      }
+
+      .profile {
+        width: 200px;
+        height: 200px;
+        background-color: #030a1b;
+        border-radius: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        margin: 2rem auto;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 4px 12px -1px rgba(34, 142, 229, 0.5);
+      }
+
+      .profile img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 100%;
+
+        opacity: 0;
+        transform: scale(0.9);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+      }
+
+      .profile img.active {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .section_profiles {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+        margin: 2rem auto;
+        max-width: 800px;
+      }
+
+      .profile_item {
+        width: 150px;
+        height: 150px;
+        background-color: aliceblue;
+        border-radius: 100%;
+        box-shadow: 0 4px 12px rgba(34, 142, 229, 0.4),
+          0 2px 6px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+      }
+
+      .profile_item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 100%;
+      }
+
+      .hello_message span {
+        font-size: 3rem;
+      }
+
+      .select_profile {
+        font-size: 1.5rem;
+      }
+
+      .btn_sub {
+        padding: 1rem 4rem;
+        margin-bottom: 3rem;
+        background-color: #228ee5;
+        border-radius: 1rem;
+        outline: none;
+        border: 1px solid #fff;
+        display: block;
+        font-size: 1.1rem;
+        color: #fff;
+        font-family: latoregular;
+        cursor: pointer;
+      }
+
+      .profile_item {
+        width: 150px;
+        height: 150px;
+        background-color: aliceblue;
+        border-radius: 100%;
+        box-shadow: 0 4px 12px rgba(34, 142, 229, 0.4),
+          0 2px 6px rgba(0, 0, 0, 0.08);
+        cursor: pointer;
+        position: relative;
+        transition: transform 0.25s ease;
+      }
+
+      .profile_item::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: 50%;
+        border: 2px solid #fff;
+        opacity: 0;
+        transform: scale(0.9);
+        transition: opacity 0.3s ease, transform 0.3s ease;
+        pointer-events: none;
+      }
+
+      .profile_item.selected::after {
+        opacity: 1;
+        transform: scale(1);
+      }
+
+      .profile_item.selected {
+        transform: scale(1.05);
+      }
+
+      /* fade out کل صفحه */
+      .fade-out {
+        opacity: 0;
+        transform: scale(0.98);
+      }
+
+      /* پیام موفقیت */
+      .success_message {
+        position: fixed;
+        inset: 0;
+        background: rgba(3, 10, 27, 0.95);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 2rem;
+        opacity: 0;
+        transform: translateY(20px);
+        transition: 0.6s ease;
+        z-index: 9999;
+      }
+
+      .success_message.show {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      @media (max-width: 650px) {
+        .container {
+        }
+
+        .profile_item {
+          width: 120px;
+          height: 120px;
+        }
+      }
+
+      @media (max-width: 500px) {
+        .btn_sub {
+          padding: 1rem 3rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="back">
+      <a href="index.html" class="backtohome">
+        <svg
+          width="22"
+          height="19"
+          viewBox="0 0 22 19"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <path
+            d="M9.18287 17.6249L0.749641 9.18312M0.749641 9.18312L9.19141 0.749885M0.749641 9.18312L20.9996 9.19336"
+            stroke="#EBFAFF"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </a>
+    </div>
+    <div class="container">
+      <section class="section_hello">
+        <div class="hello">
+          <h1 class="hello_message">
+            Hello<br /><span class="hello_message_username"></span>
+          </h1>
+        </div>
+        <div class="profile">
+          <img
+            src="images/herobanner/spiderman/spiderman-768.webp"
+            alt=""
+            srcset=""
+            class="profile_user"
+          />
+          <svg
+            width="104"
+            height="132"
+            viewBox="0 0 104 132"
+            fill="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M23.4304 28.125C23.4304 12.592 36.0224 0 51.5554 0C67.0884 0 79.6804 12.592 79.6804 28.125C79.6804 43.658 67.0884 56.25 51.5554 56.25C36.0224 56.25 23.4304 43.658 23.4304 28.125Z"
+              fill="#EBFAFF"
+            />
+            <path
+              fill-rule="evenodd"
+              clip-rule="evenodd"
+              d="M0.000699581 116.283C0.484076 88.2223 23.3803 65.625 51.5554 65.625C79.7312 65.625 102.628 88.2234 103.11 116.285C103.142 118.146 102.07 119.85 100.378 120.626C85.5099 127.449 68.9712 131.25 51.5574 131.25C34.142 131.25 17.6019 127.448 2.73242 120.624C1.04074 119.848 -0.0313587 118.144 0.000699581 116.283Z"
+              fill="#EBFAFF"
+            />
+          </svg>
+        </div>
+        <span class="select_profile">choose your profile</span>
+      </section>
+      <section class="section_profiles">
+        <div class="profile_item">
+          <img
+            src="images/herobanner/oppenheimer/oppenheimer-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <div class="profile_item">
+          <img
+            src="images/herobanner/spiderman/spiderman-avatar-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <div class="profile_item">
+          <img
+            src="images/herobanner/homelander/homelander-avatar-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <div class="profile_item">
+          <img
+            src="images/herobanner/superman/superman-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <div class="profile_item">
+          <img
+            src="images/herobanner/bettercallsaul/bettercallsau-avatar-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <div class="profile_item">
+          <img
+            src="images/herobanner/gameofthrones/gameofthrones-avatar-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <!-- <div class="profile_item">
+          <img
+            src="images/herobanner/peakyblinders/peakyblinders-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div> -->
+        <div class="profile_item">
+          <img
+            src="images/herobanner/squidgame/squidgame-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+        <!-- <div class="profile_item">
+          <img
+            src="images/herobanner/samora/samora-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div> -->
+        <div class="profile_item">
+          <img
+            src="images/herobanner/spiderman/spiderman-768.webp"
+            alt=""
+            class="avatar_img"
+          />
+        </div>
+      </section>
+      <button class="btn_sub">Confirm</button>
+    </div>
+    <script>
+      const username = localStorage.getItem("username");
+
+      document.querySelector(
+        ".hello_message_username"
+      ).textContent = `${username}`;
+      const avatars = document.querySelectorAll(".profile_item");
+      const profileUser = document.querySelector(".profile_user");
+      const confirmBtn = document.querySelector(".btn_sub");
+      const container = document.querySelector(".container");
+
+      profileUser.classList.add("active");
+
+      avatars.forEach((item) => {
+        item.addEventListener("click", function () {
+          const img = item.querySelector("img");
+
+          if (profileUser.src === img.src) return;
+
+          // حذف انتخاب قبلی
+          avatars.forEach((el) => el.classList.remove("selected"));
+
+          // فعال کردن آیتم جدید
+          item.classList.add("selected");
+
+          profileUser.classList.remove("active");
+
+          setTimeout(() => {
+            profileUser.src = img.src;
+            profileUser.classList.add("active");
+          }, 300);
+        });
+      });
+
+      confirmBtn.addEventListener("click", function () {
+        container.classList.add("fade-out");
+
+        setTimeout(() => {
+          container.style.display = "none";
+
+          const message = document.createElement("div");
+          message.classList.add("success_message");
+
+          message.innerHTML = `
+              <div style="text-align:center;">
+                <img
+                  src="${profileUser.src}"
+                  style="
+                    width:250px;
+                    height:250px;
+                    border-radius:50%;
+                    object-fit:cover;
+                    margin-bottom:20px;
+                    box-shadow:0 4px 15px rgba(34,142,229,0.6);
+                  "
+                />
+                <div>
+                    <p>${username}</p>
+                    <p>Your account has been successfully created</p>
+                </div>
+              </div>
+            `;
+
+          document.body.appendChild(message);
+
+          setTimeout(() => {
+            message.classList.add("show");
+          }, 50);
+
+          setTimeout(() => {
+            window.location.href = "index.html";
+          }, 3000);
+        }, 400);
+      });
+    </script>
+  </body>
+</html>
